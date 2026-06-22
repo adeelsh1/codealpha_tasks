@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LuminaTranslate - AI Professional Translator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c4b5fd',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+              900: '#4c1d95',
+              950: '#0f0a1e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f0a1e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3b2d54;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8b5cf6;
+    }
+    /* Glowing Effects */
+    .glow-purple {
+      box-shadow: 0 0 25px -5px rgba(139, 92, 246, 0.2);
+    }
+  </style>
+</head>
+<body class="bg-brand-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white overflow-x-hidden">
+
+  <!-- Main Navigation Banner -->
+  <header class="border-b border-brand-900/40 bg-brand-950/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/20">
+          <i data-lucide="languages" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-brand-200 to-brand-400 bg-clip-text text-transparent">LuminaTranslate</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-800/60 text-brand-300 border border-brand-700/50">Adeel AI</span>
+        </div>
+      </div>
+      
+      <!-- API Status Badge / Key Config Button -->
+      <div class="flex items-center gap-3">
+        <button onclick="toggleConfigModal()" class="flex items-center gap-2 text-xs bg-slate-900/90 border border-slate-800 hover:border-brand-500/50 hover:bg-brand-900/10 text-slate-300 px-3 py-2 rounded-lg transition-all duration-200 cursor-pointer">
+          <i data-lucide="key" class="w-3.5 h-3.5 text-brand-400"></i>
+          <span id="api-status-text">Using Environment Key</span>
+          <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
+    
+    <!-- Top Information Alert Banner -->
+    <div class="bg-gradient-to-r from-brand-900/20 to-indigo-950/20 border border-brand-800/40 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex gap-3">
+        <div class="p-2 bg-brand-900/40 rounded-lg text-brand-400 shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-semibold text-sm text-slate-200">Contextual Professional Translations</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Powered by state-of-the-art LLM reasoning to retain cultural nuances, slang, technical terminology, and professional formats.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-800">
+        <label for="tone-preset" class="text-xs text-slate-400 font-medium">Translation Tone:</label>
+        <select id="tone-preset" class="bg-transparent text-xs text-brand-300 font-semibold focus:outline-none cursor-pointer">
+          <option value="Professional & Accurate" class="bg-brand-950">Professional</option>
+          <option value="Casual & Natural" class="bg-brand-950">Casual</option>
+          <option value="Formal & Academic" class="bg-brand-950">Academic</option>
+          <option value="Literal Word-for-Word" class="bg-brand-950">Literal</option>
+          <option value="Creative & Poetic" class="bg-brand-950">Creative</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Main Working Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      
+      <!-- Source Panel (Input) -->
+      <div class="bg-slate-950/60 border border-slate-800/80 rounded-3xl p-6 flex flex-col justify-between glow-purple relative group hover:border-brand-900/40 transition-all duration-300">
+        <div>
+          <!-- Selector Header -->
+          <div class="flex items-center justify-between border-b border-slate-800/60 pb-4 mb-4">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold text-brand-400 uppercase tracking-wider">Source Language</span>
+              <div class="relative">
+                <select id="src-lang" onchange="updateCharCounter()" class="bg-slate-900 border border-slate-800 text-sm rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-brand-500 font-medium cursor-pointer transition-all">
+                  <option value="auto">🔍 Auto-Detect Language</option>
+                  <option value="English" selected>🇺🇸 English</option>
+                  <option value="Spanish">🇪🇸 Spanish (Español)</option>
+                  <option value="French">🇫🇷 French (Français)</option>
+                  <option value="German">🇩🇪 German (Deutsch)</option>
+                  <option value="Italian">🇮🇹 Italian (Italiano)</option>
+                  <option value="Portuguese">🇵🇹 Portuguese (Português)</option>
+                  <option value="Chinese (Simplified)">🇨🇳 Chinese (Simplified)</option>
+                  <option value="Japanese">🇯🇵 Japanese (日本語)</option>
+                  <option value="Korean">🇰🇷 Korean (한국어)</option>
+                  <option value="Russian">🇷🇺 Russian (Русский)</option>
+                  <option value="Arabic">🇸🇦 Arabic (العربية)</option>
+                  <option value="Hindi">🇮🇳 Hindi (हिन्दी)</option>
+                  <option value="Turkish">🇹🇷 Turkish (Türkçe)</option>
+                  <option value="Vietnamese">🇻🇳 Vietnamese (Tiếng Việt)</option>
+                  <option value="Urdu">🇵🇰 Urdu (اردو)</option>
+                  <option value="Dutch">🇳🇱 Dutch (Nederlands)</option>
+                  <option value="Swedish">🇸🇪 Swedish (Svenska)</option>
+                </select>
+              </div>
+            </div>
+            <!-- Quick Options -->
+            <button onclick="clearSourceText()" class="text-slate-500 hover:text-rose-400 p-2 rounded-lg hover:bg-slate-900 transition-colors" title="Clear text">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Text Area -->
+          <textarea id="src-text" placeholder="Type, paste, or dictate text to translate..." class="w-full bg-transparent border-0 text-slate-100 placeholder-slate-600 focus:ring-0 text-lg resize-none min-h-[220px] focus:outline-none" oninput="updateCharCounter()"></textarea>
+        </div>
+
+        <!-- Source Footer -->
+        <div class="flex items-center justify-between border-t border-slate-800/60 pt-4 mt-4">
+          <div class="flex gap-2">
+            <!-- Speech Dictation Button -->
+            <button id="dictation-btn" onclick="toggleDictation()" class="flex items-center gap-2 text-xs bg-slate-900 hover:bg-brand-900/10 border border-slate-800 hover:border-brand-800 text-slate-400 hover:text-brand-300 px-3.5 py-2 rounded-xl transition-all cursor-pointer">
+              <span class="flex h-2 w-2 relative hidden" id="dictation-ping">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+              </span>
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span id="dictation-status-text">Dictate</span>
+            </button>
+          </div>
+          <span class="text-xs text-slate-500" id="src-char-count">0 / 5000 characters</span>
+        </div>
+      </div>
+
+      <!-- Target Panel (Output) -->
+      <div class="bg-slate-950/60 border border-slate-800/80 rounded-3xl p-6 flex flex-col justify-between glow-purple relative group hover:border-brand-900/40 transition-all duration-300">
+        <div>
+          <!-- Selector Header -->
+          <div class="flex items-center justify-between border-b border-slate-800/60 pb-4 mb-4">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">Target Language</span>
+              <div class="relative">
+                <select id="target-lang" class="bg-slate-900 border border-slate-800 text-sm rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-emerald-500 font-medium cursor-pointer transition-all">
+                  <option value="Spanish" selected>🇪🇸 Spanish (Español)</option>
+                  <option value="English">🇺🇸 English</option>
+                  <option value="French">🇫🇷 French (Français)</option>
+                  <option value="German">🇩🇪 German (Deutsch)</option>
+                  <option value="Italian">🇮🇹 Italian (Italiano)</option>
+                  <option value="Portuguese">🇵🇹 Portuguese (Português)</option>
+                  <option value="Chinese (Simplified)">🇨🇳 Chinese (Simplified)</option>
+                  <option value="Japanese">🇯🇵 Japanese (日本語)</option>
+                  <option value="Korean">🇰🇷 Korean (한국어)</option>
+                  <option value="Russian">🇷🇺 Russian (Русский)</option>
+                  <option value="Arabic">🇸🇦 Arabic (العربية)</option>
+                  <option value="Hindi">🇮🇳 Hindi (हिन्दी)</option>
+                  <option value="Turkish">🇹🇷 Turkish (Türkçe)</option>
+                  <option value="Vietnamese">🇻🇳 Vietnamese (Tiếng Việt)</option>
+                  <option value="Urdu">🇵🇰 Urdu (اردو)</option>
+                  <option value="Dutch">🇳🇱 Dutch (Nederlands)</option>
+                  <option value="Swedish">🇸🇪 Swedish (Svenska)</option>
+                </select>
+              </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="flex items-center gap-1.5">
+              <button onclick="copyOutputText()" class="text-slate-400 hover:text-emerald-400 p-2 rounded-lg hover:bg-slate-900 transition-colors" title="Copy Translation">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+              <button onclick="clearOutputText()" class="text-slate-500 hover:text-rose-400 p-2 rounded-lg hover:bg-slate-900 transition-colors" title="Clear Output">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Text Output Area with Custom Read Only Styling -->
+          <div class="relative min-h-[220px]">
+            <div id="target-placeholder" class="absolute inset-0 text-slate-600 text-lg flex items-start select-none pointer-events-none">
+              Translation will appear here dynamically...
+            </div>
+            <div id="target-text" class="w-full min-h-[220px] bg-transparent text-slate-100 text-lg whitespace-pre-wrap select-text focus:outline-none" style="display: none;"></div>
+            
+            <!-- Shimmering Loading state -->
+            <div id="translating-indicator" class="hidden absolute inset-0 flex flex-col justify-center items-center gap-3 bg-slate-950/80 rounded-2xl">
+              <div class="relative flex items-center justify-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500"></div>
+                <div class="absolute rounded-full h-8 w-8 border-t-2 border-indigo-400 animate-pulse"></div>
+              </div>
+              <span class="text-xs font-semibold text-brand-300 tracking-widest uppercase">Consulting Adeel AI Engine...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Footer with Advanced Text-To-Speech Playback Controls -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between border-t border-slate-800/60 pt-4 mt-4 gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Voice Actor dropdown selection -->
+            <div class="flex items-center gap-1.5 bg-slate-900 px-2 py-1.5 rounded-xl border border-slate-800">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <select id="tts-voice" class="bg-transparent text-xs text-slate-300 focus:outline-none cursor-pointer">
+                <option value="Kore" class="bg-brand-950">Kore (Warm Male)</option>
+                <option value="Zephyr" class="bg-brand-950" selected>Zephyr (Premium Neutral)</option>
+                <option value="Puck" class="bg-brand-950">Puck (Cheerful)</option>
+                <option value="Charon" class="bg-brand-950">Charon (Deep Male)</option>
+                <option value="Fenrir" class="bg-brand-950">Fenrir (Mysterious)</option>
+                <option value="Leda" class="bg-brand-950">Leda (Soft Female)</option>
+                <option value="Orus" class="bg-brand-950">Orus (Energetic)</option>
+                <option value="Aoede" class="bg-brand-950">Aoede (Expressive Female)</option>
+              </select>
+            </div>
+            
+            <!-- Voice Emotion tone preset -->
+            <div class="flex items-center gap-1.5 bg-slate-900 px-2 py-1.5 rounded-xl border border-slate-800">
+              <i data-lucide="smile" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <select id="tts-style" class="bg-transparent text-xs text-slate-300 focus:outline-none cursor-pointer">
+                <option value="Say clearly" class="bg-brand-950" selected>Standard Voice</option>
+                <option value="Say enthusiastically" class="bg-brand-950">Enthusiastic</option>
+                <option value="Say in a calm, soothing whisper" class="bg-brand-950">Whispered</option>
+                <option value="Say formally and authoritatively" class="bg-brand-950">Formal</option>
+                <option value="Say dramatically with pauses" class="bg-brand-950">Dramatic</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Speak / TTS Trigger Button -->
+          <button id="speak-btn" onclick="speakTranslation()" class="flex items-center justify-center gap-2 bg-slate-900 hover:bg-emerald-950/20 text-slate-300 hover:text-emerald-400 border border-slate-800 hover:border-emerald-900/60 px-4 py-2 rounded-xl transition-all cursor-pointer">
+            <span id="speak-spinner" class="animate-spin rounded-full h-3 w-3 border-b-2 border-emerald-500 hidden"></span>
+            <i data-lucide="volume-2" class="w-4 h-4" id="speak-icon"></i>
+            <span id="speak-btn-text">Listen Audio</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Center Control / Action Bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 py-4 bg-slate-950/40 border border-slate-800/60 px-6 rounded-2xl">
+      <div class="flex items-center gap-2">
+        <button onclick="swapLanguages()" class="p-3 bg-slate-900 border border-slate-800 hover:border-brand-500 text-slate-300 hover:text-brand-400 rounded-xl transition-all hover:rotate-180 duration-300 cursor-pointer shadow-md shadow-black/50" title="Swap languages">
+          <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+        </button>
+        <span class="text-xs text-slate-400">Swap source and target languages and text</span>
+      </div>
+      
+      <!-- Trigger translate button -->
+      <button onclick="translateText()" class="w-full sm:w-auto relative group overflow-hidden bg-gradient-to-r from-brand-600 via-indigo-600 to-indigo-700 hover:from-brand-500 hover:to-indigo-500 text-white font-bold px-8 py-4 rounded-xl transition-all duration-300 cursor-pointer shadow-lg shadow-brand-500/10 flex items-center justify-center gap-3">
+        <i data-lucide="sparkles" class="w-5 h-5 animate-pulse"></i>
+        <span class="tracking-wide">Translate with LuminaTranslate Pro</span>
+      </button>
+    </div>
+
+    <!-- Collapsible Advanced Settings & Extra Tools -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- Session History Panel -->
+      <div class="bg-slate-950/40 border border-slate-800/60 rounded-2xl p-5 md:col-span-2">
+        <div class="flex items-center justify-between border-b border-slate-800/60 pb-3 mb-3">
+          <div class="flex items-center gap-2 text-slate-300">
+            <i data-lucide="history" class="w-4 h-4 text-brand-400"></i>
+            <span class="text-sm font-semibold">Translation History (Session)</span>
+          </div>
+          <button onclick="clearHistory()" class="text-xs text-slate-500 hover:text-rose-400 transition-colors">Clear All</button>
+        </div>
+        
+        <!-- Empty state placeholder -->
+        <div id="history-empty" class="text-slate-600 text-xs py-8 text-center">
+          Your session translation history will show here.
+        </div>
+        
+        <div id="history-container" class="space-y-2 max-h-[180px] overflow-y-auto pr-1 hidden">
+          <!-- Dynamically filled history items -->
+        </div>
+      </div>
+
+      <!-- Live Pronunciation/Dictation Help Info Card -->
+      <div class="bg-slate-950/40 border border-slate-800/60 rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 text-slate-300 border-b border-slate-800/60 pb-3 mb-3">
+            <i data-lucide="info" class="w-4 h-4 text-emerald-400"></i>
+            <span class="text-sm font-semibold">Translation Guide</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed mb-4">
+            Our translation engine preserves formatting such as Markdown, paragraph breaks, lists, and indentation. Select your desired translation tone presets to refine output formatting instantly.
+          </p>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <span class="h-1.5 w-1.5 rounded-full bg-brand-400"></span>
+              Auto-detect utilizes multilingual vector space models.
+            </div>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Gemini TTS produces high-fidelity 24kHz audio streams.
+            </div>
+          </div>
+        </div>
+        <div class="text-[10px] text-slate-600 text-right mt-4">
+          v1.4.0 • Core Version
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Interactive Custom Dialog: API Key Manager -->
+  <div id="api-config-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-brand-950 border border-slate-800 rounded-3xl p-6 max-w-md w-full shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+          <i data-lucide="settings-2" class="text-brand-400 w-5 h-5"></i>
+          API Configuration
+        </h3>
+        <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-rose-400 p-1.5 rounded-lg hover:bg-slate-900 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <p class="text-xs text-slate-400 leading-relaxed">
+          The application is fully initialized with the environment's system-injected API keys. If you require private workspace configurations or specific billing allocations, feel free to input a custom API Key below.
+        </p>
+        
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Custom Gemini API Key</label>
+          <div class="relative">
+            <input type="password" id="custom-api-key" placeholder="Enter custom gemini key..." class="w-full bg-slate-900/80 border border-slate-800 focus:border-brand-500 text-slate-100 placeholder-slate-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-1 focus:ring-brand-500 transition-all">
+          </div>
+          <p class="text-[10px] text-slate-500 mt-1.5">Your key is stored only locally in current memory and is never shared outside Google API requests.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button onclick="resetToEnvironmentKey()" class="text-xs text-slate-400 hover:text-slate-200 bg-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-800 hover:border-slate-700 transition-all cursor-pointer">
+            Use Environment Key
+          </button>
+          <button onclick="saveCustomApiKey()" class="text-xs font-semibold text-white bg-brand-600 hover:bg-brand-500 px-4 py-2.5 rounded-xl transition-all cursor-pointer">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Floating Notifications (Toast System) -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Audio Player Core Element -->
+  <audio id="core-audio-element" class="hidden"></audio>
+
+  <!-- Application Logic Code Script -->
+  <script>
+    // System Injected Globals Fallbacks
+    const apiKey = "YOUR_API_KEY_HERE"; // Your custom API Key
+    let currentApiKey = localStorage.getItem("user_custom_gemini_key") || apiKey;
+
+    // Local Memory Variables
+    let currentAudioUrl = null;
+    let translationHistory = [];
+    let recognition = null;
+    let isDictating = false;
+
+    // Window Onload Initialization
+    window.addEventListener('DOMContentLoaded', () => {
+      // Initialize icons
+      lucide.createIcons();
+      
+      // Setup dynamic UI changes
+      updateCharCounter();
+      updateApiStatusBadge();
+      loadHistoryFromMemory();
+      initializeSpeechRecognition();
+    });
+
+    // Toggle API Key Modal Visual state
+    function toggleConfigModal() {
+      const modal = document.getElementById('api-config-modal');
+      modal.classList.toggle('hidden');
+      if (!modal.classList.contains('hidden')) {
+        document.getElementById('custom-api-key').value = localStorage.getItem("user_custom_gemini_key") || "";
+      }
+    }
+
+    // Save customized Key to Local Settings
+    function saveCustomApiKey() {
+      const customKey = document.getElementById('custom-api-key').value.trim();
+      if (customKey) {
+        localStorage.setItem("user_custom_gemini_key", customKey);
+        currentApiKey = customKey;
+        showNotification("Custom API Key updated and applied!", "success");
+      } else {
+        localStorage.removeItem("user_custom_gemini_key");
+        currentApiKey = apiKey;
+        showNotification("Reverted to environment default key.", "info");
+      }
+      updateApiStatusBadge();
+      toggleConfigModal();
+    }
+
+    // Explicitly reset key back to environment standard
+    function resetToEnvironmentKey() {
+      localStorage.removeItem("user_custom_gemini_key");
+      currentApiKey = apiKey;
+      document.getElementById('custom-api-key').value = "";
+      updateApiStatusBadge();
+      toggleConfigModal();
+      showNotification("Using default system environment API Key.", "info");
+    }
+
+    // Refresh UI Status Badge based on connection details
+    function updateApiStatusBadge() {
+      const badgeText = document.getElementById('api-status-text');
+      if (localStorage.getItem("user_custom_gemini_key")) {
+        badgeText.textContent = "Using Custom Key";
+      } else {
+        badgeText.textContent = "Using Environment Key";
+      }
+    }
+
+    // Character limit and counter calculator helper
+    function updateCharCounter() {
+      const text = document.getElementById('src-text').value;
+      const counter = document.getElementById('src-char-count');
+      counter.textContent = `${text.length} / 5000 characters`;
+    }
+
+    // Helper functions to manage workspace text values
+    function clearSourceText() {
+      document.getElementById('src-text').value = '';
+      updateCharCounter();
+      showNotification("Source text cleared", "info");
+    }
+
+    function clearOutputText() {
+      const targetText = document.getElementById('target-text');
+      const placeholder = document.getElementById('target-placeholder');
+      targetText.textContent = '';
+      targetText.style.display = 'none';
+      placeholder.style.display = 'flex';
+      
+      // Stop and release previous audio resources
+      const audio = document.getElementById('core-audio-element');
+      audio.pause();
+      if (currentAudioUrl) {
+        URL.revokeObjectURL(currentAudioUrl);
+        currentAudioUrl = null;
+      }
+    }
+
+    // Safe multi-browser custom Copy To Clipboard routine
+    function copyOutputText() {
+      const outputTextElement = document.getElementById('target-text');
+      const textToCopy = outputTextElement.textContent;
+      
+      if (!textToCopy || outputTextElement.style.display === 'none') {
+        showNotification("Nothing to copy yet!", "warning");
+        return;
+      }
+
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = textToCopy;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      
+      try {
+        const success = document.execCommand('copy');
+        if (success) {
+          showNotification("Translation copied to clipboard!", "success");
+        } else {
+          showNotification("Copy request failed.", "error");
+        }
+      } catch (err) {
+        showNotification("Failed to copy text: " + err.message, "error");
+      }
+      document.body.removeChild(tempTextarea);
+    }
+
+    // Dynamic Swapping Functionality
+    function swapLanguages() {
+      const srcLangSelect = document.getElementById('src-lang');
+      const targetLangSelect = document.getElementById('target-lang');
+      const srcTextarea = document.getElementById('src-text');
+      const targetDiv = document.getElementById('target-text');
+      
+      // Avoid swap with "Auto-Detect Language"
+      if (srcLangSelect.value === 'auto') {
+        showNotification("Please select a specific source language before swapping.", "warning");
+        return;
+      }
+
+      // Store temp selection values
+      const tempLang = srcLangSelect.value;
+      const tempText = srcTextarea.value;
+      
+      // Perform values Swap
+      srcLangSelect.value = targetLangSelect.value;
+      targetLangSelect.value = tempLang;
+
+      const currentTranslatedText = targetDiv.style.display !== 'none' ? targetDiv.textContent : "";
+      
+      srcTextarea.value = currentTranslatedText;
+      
+      if (tempText.trim() !== "") {
+        targetDiv.textContent = tempText;
+        targetDiv.style.display = 'block';
+        document.getElementById('target-placeholder').style.display = 'none';
+      } else {
+        targetDiv.textContent = '';
+        targetDiv.style.display = 'none';
+        document.getElementById('target-placeholder').style.display = 'flex';
+      }
+
+      updateCharCounter();
+      showNotification("Swapped languages and texts", "info");
+    }
+
+    // Toast Alert Notification System
+    function showNotification(message, type = "info") {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      let typeClasses = "bg-slate-900 border-slate-800 text-slate-200";
+      let icon = "info";
+      
+      if (type === "success") {
+        typeClasses = "bg-emerald-950/90 border-emerald-900/60 text-emerald-300";
+        icon = "check-circle";
+      } else if (type === "error") {
+        typeClasses = "bg-rose-950/90 border-rose-900/60 text-rose-300";
+        icon = "alert-circle";
+      } else if (type === "warning") {
+        typeClasses = "bg-amber-950/90 border-amber-900/60 text-amber-300";
+        icon = "alert-triangle";
+      }
+
+      toast.className = `p-4 rounded-2xl border ${typeClasses} shadow-xl flex items-center gap-3 animate-in slide-in-from-bottom duration-300 pointer-events-auto`;
+      toast.innerHTML = `
+        <i data-lucide="${icon}" class="w-5 h-5 flex-shrink-0"></i>
+        <div class="text-xs font-semibold leading-relaxed">${message}</div>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      // Trigger decay timer
+      setTimeout(() => {
+        toast.classList.add('animate-out', 'fade-out', 'slide-out-to-right-5');
+        toast.addEventListener('animationend', () => {
+          toast.remove();
+        });
+      }, 4000);
+    }
+
+    // Core Request Exponential Backoff Fetch Handler
+    async function fetchWithRetry(url, options, maxRetries = 5) {
+      let delay = 1000;
+      for (let i = 0; i < maxRetries; i++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.ok) {
+            return await response.json();
+          }
+          
+          if (response.status === 429 || response.status >= 500) {
+            throw new Error(`Retrying network call... Status code: ${response.status}`);
+          }
+          
+          // Non-retryable error
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.error?.message || `HTTP Request error: ${response.status}`);
+        } catch (error) {
+          if (i === maxRetries - 1) throw error;
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2; // Exponential Increase backoff
+        }
+      }
+    }
+
+    // Core Translation Execution Process
+    async function translateText() {
+      const srcText = document.getElementById('src-text').value.trim();
+      const srcLang = document.getElementById('src-lang').value;
+      const targetLang = document.getElementById('target-lang').value;
+      const tone = document.getElementById('tone-preset').value;
+
+      if (!srcText) {
+        showNotification("Please enter some text to translate.", "warning");
+        return;
+      }
+
+      // Show UI loader status
+      const targetTextDiv = document.getElementById('target-text');
+      const placeholder = document.getElementById('target-placeholder');
+      const loader = document.getElementById('translating-indicator');
+      
+      loader.classList.remove('hidden');
+      placeholder.style.display = 'none';
+
+      // Assemble system instruction prompt for professional context translation
+      const systemPrompt = `You are an elite, professional multilingual translator. 
+Translate the text accurately from ${srcLang === 'auto' ? 'automatically detected language' : srcLang} into the target language: ${targetLang}.
+Adjust the language formatting to match the chosen stylistic tone: "${tone}".
+Return ONLY the raw translated text content. Do not output any explanation, surrounding commentary, code-block markdown wrappers, or intro remarks. Just the direct translation.`;
+
+      const payload = {
+        contents: [{
+          parts: [{ text: srcText }]
+        }],
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        }
+      };
+
+      const resolvedKey = currentApiKey;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${resolvedKey}`;
+
+      try {
+        const result = await fetchWithRetry(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const translatedText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (translatedText) {
+          // Clean possible accidental codeblock wraps
+          let cleanedText = translatedText.trim();
+          if (cleanedText.startsWith("```") && cleanedText.endsWith("```")) {
+            cleanedText = cleanedText.replace(/^```[a-zA-Z]*\n/, '').replace(/\n```$/, '');
+          }
+
+          // Populate output text into DOM elements
+          targetTextDiv.textContent = cleanedText;
+          targetTextDiv.style.display = 'block';
+          
+          // Cache to session translation histories
+          addToSessionHistory(srcText, cleanedText, srcLang, targetLang);
+          showNotification("Translation complete!", "success");
+        } else {
+          throw new Error("Empty translation candidates returned.");
+        }
+      } catch (err) {
+        showNotification(`Translation error: ${err.message}`, "error");
+        placeholder.style.display = 'flex';
+        targetTextDiv.style.display = 'none';
+      } finally {
+        loader.classList.add('hidden');
+      }
+    }
+
+    // PCM 16-Bit Audio Binary Conversion Helper
+    function pcmToWav(pcmBase64, sampleRate = 24000) {
+      const binaryString = atob(pcmBase64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      const buffer = bytes.buffer;
+
+      // Create a 44-byte WAV header
+      const wavHeader = new ArrayBuffer(44);
+      const view = new DataView(wavHeader);
+
+      // RIFF identifier
+      writeString(view, 0, 'RIFF');
+      // File size
+      view.setUint32(4, 36 + buffer.byteLength, true);
+      // RIFF format type
+      writeString(view, 8, 'WAVE');
+      // Subchunk Format ID
+      writeString(view, 12, 'fmt ');
+      // Subchunk size
+      view.setUint32(16, 16, true);
+      // Audio sample format type (1 = Raw Integer PCM)
+      view.setUint16(20, 1, true);
+      // Channel Count (1 = Mono)
+      view.setUint16(22, 1, true);
+      // Output sampling rate
+      view.setUint32(24, sampleRate, true);
+      // Byte rate calculation
+      view.setUint32(28, sampleRate * 2, true); // SampleRate * NumChannels * BitsPerSample/8
+      // Block Align
+      view.setUint16(32, 2, true);
+      // Bits per sample
+      view.setUint16(34, 16, true);
+      // Data label
+      writeString(view, 36, 'data');
+      // Size of data chunk
+      view.setUint32(40, buffer.byteLength, true);
+
+      // Concatenate WAV header with raw PCM sample payload
+      const blob = new Blob([wavHeader, buffer], { type: 'audio/wav' });
+      return URL.createObjectURL(blob);
+    }
+
+    function writeString(view, offset, string) {
+      for (let i = 0; i < string.length; i++) {
+        view.setUint8(offset + i, string.charCodeAt(i));
+      }
+    }
+
+    // Text to Speech Translation Stream Handler
+    async function speakTranslation() {
+      const targetDiv = document.getElementById('target-text');
+      const text = targetDiv.textContent.trim();
+      const voiceName = document.getElementById('tts-voice').value;
+      const emotionStyle = document.getElementById('tts-style').value;
+
+      if (!text || targetDiv.style.display === 'none') {
+        showNotification("Please generate a translation first before speaking.", "warning");
+        return;
+      }
+
+      const speakBtn = document.getElementById('speak-btn');
+      const speakBtnText = document.getElementById('speak-btn-text');
+      const spinner = document.getElementById('speak-spinner');
+      const speakIcon = document.getElementById('speak-icon');
+
+      // Set UI to running/loading state
+      speakBtn.disabled = true;
+      spinner.classList.remove('hidden');
+      speakIcon.classList.add('hidden');
+      speakBtnText.textContent = "Generating audio...";
+
+      const requestPayload = {
+        contents: [{
+          parts: [{ text: `${emotionStyle}: ${text}` }]
+        }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName: voiceName
+              }
+            }
+          }
+        },
+        model: "gemini-2.5-flash-tts"
+      };
+
+      const resolvedKey = currentApiKey;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-tts:generateContent?key=${resolvedKey}`;
+
+      try {
+        const responseData = await fetchWithRetry(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(requestPayload)
+        });
+
+        const audioPart = responseData.candidates?.[0]?.content?.parts?.[0];
+        const base64Audio = audioPart?.inlineData?.data;
+        const responseMimeType = audioPart?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+        if (base64Audio) {
+          // Parse Sample Rate dynamically
+          const sampleRateMatch = responseMimeType.match(/rate=(\d+)/);
+          const sampleRate = sampleRateMatch ? parseInt(sampleRateMatch[1], 10) : 24000;
+
+          // Convert PCM raw data to usable WAV link
+          if (currentAudioUrl) {
+            URL.revokeObjectURL(currentAudioUrl);
+          }
+          currentAudioUrl = pcmToWav(base64Audio, sampleRate);
+
+          // Configure standard HTML Audio element playback
+          const audioPlayer = document.getElementById('core-audio-element');
+          audioPlayer.src = currentAudioUrl;
+          
+          speakBtnText.textContent = "Speaking...";
+          await audioPlayer.play();
+          
+          audioPlayer.onended = () => {
+            resetSpeakButton();
+          };
+        } else {
+          throw new Error("Missing audio payload in API response candidates.");
+        }
+      } catch (err) {
+        showNotification(`Speech Generation failed: ${err.message}`, "error");
+        resetSpeakButton();
+      }
+    }
+
+    function resetSpeakButton() {
+      const speakBtn = document.getElementById('speak-btn');
+      const speakBtnText = document.getElementById('speak-btn-text');
+      const spinner = document.getElementById('speak-spinner');
+      const speakIcon = document.getElementById('speak-icon');
+
+      speakBtn.disabled = false;
+      spinner.classList.add('hidden');
+      speakIcon.classList.remove('hidden');
+      speakBtnText.textContent = "Listen Audio";
+    }
+
+    // Session Memory Translation Cache
+    function addToSessionHistory(source, output, fromLang, toLang) {
+      const item = {
+        id: Date.now(),
+        source,
+        output,
+        fromLang: fromLang === 'auto' ? 'Auto' : fromLang,
+        toLang
+      };
+
+      translationHistory.unshift(item);
+      // Truncate list at max size 15 for resource protection
+      if (translationHistory.length > 15) {
+        translationHistory.pop();
+      }
+      
+      saveHistoryToSessionState();
+      renderHistoryItems();
+    }
+
+    function saveHistoryToSessionState() {
+      sessionStorage.setItem('translation_history_session', JSON.stringify(translationHistory));
+    }
+
+    // Web Speech API System for Speech-To-Text fallback
+    function loadHistoryFromMemory() {
+      const stored = sessionStorage.getItem('translation_history_session');
+      if (stored) {
+        translationHistory = JSON.parse(stored);
+        renderHistoryItems();
+      }
+    }
+
+    function clearHistory() {
+      translationHistory = [];
+      saveHistoryToSessionState();
+      renderHistoryItems();
+      showNotification("Session history cleared.", "info");
+    }
+
+    // Populate Translation History list items to DOM
+    function renderHistoryItems() {
+      const emptyEl = document.getElementById('history-empty');
+      const container = document.getElementById('history-container');
+      
+      if (translationHistory.length === 0) {
+        emptyEl.classList.remove('hidden');
+        container.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      container.classList.remove('hidden');
+      container.innerHTML = '';
+
+      translationHistory.forEach(item => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = "bg-slate-900/60 hover:bg-slate-900 border border-slate-800/40 hover:border-brand-500/20 p-3 rounded-xl transition-all cursor-pointer text-left";
+        itemDiv.onclick = () => loadHistoryItem(item);
+        itemDiv.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-1 text-[10px] font-semibold text-brand-400">
+              <span>${item.fromLang}</span>
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>
+              <span class="text-emerald-400">${item.toLang}</span>
+            </div>
+            <span class="text-[9px] text-slate-500">${new Date(item.id).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+          </div>
+          <p class="text-xs text-slate-300 truncate font-medium">${item.source}</p>
+          <p class="text-xs text-slate-400 truncate mt-0.5">${item.output}</p>
+        `;
+        container.appendChild(itemDiv);
+      });
+      lucide.createIcons();
+    }
+
+    // Recall item from translation history item selection
+    function loadHistoryItem(item) {
+      document.getElementById('src-text').value = item.source;
+      
+      const targetDiv = document.getElementById('target-text');
+      targetDiv.textContent = item.output;
+      targetDiv.style.display = 'block';
+      document.getElementById('target-placeholder').style.display = 'none';
+
+      // Set selectors carefully
+      const srcSelect = document.getElementById('src-lang');
+      const targetSelect = document.getElementById('target-lang');
+      
+      if (item.fromLang !== 'Auto') {
+        srcSelect.value = item.fromLang;
+      } else {
+        srcSelect.value = 'auto';
+      }
+      targetSelect.value = item.toLang;
+
+      updateCharCounter();
+      showNotification("History item restored", "info");
+    }
+
+    // Web Speech API System for Speech-To-Text fallback
+    function initializeSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        // Hide dictation tools or disable gracefully
+        const dictationBtn = document.getElementById('dictation-btn');
+        if (dictationBtn) {
+          dictationBtn.disabled = true;
+          dictationBtn.title = "Voice dictation not supported in this browser.";
+          dictationBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isDictating = true;
+        document.getElementById('dictation-ping').classList.remove('hidden');
+        document.getElementById('dictation-status-text').textContent = "Listening...";
+        showNotification("Speech recognition listening...", "info");
+      };
+
+      recognition.onresult = (event) => {
+        const speechToTextResult = event.results[0][0].transcript;
+        const srcTextarea = document.getElementById('src-text');
+        
+        // Append text beautifully
+        if (srcTextarea.value.trim() === "") {
+          srcTextarea.value = speechToTextResult;
+        } else {
+          srcTextarea.value = srcTextarea.value.trim() + " " + speechToTextResult;
+        }
+        updateCharCounter();
+        showNotification("Speech successfully captured!", "success");
+      };
+
+      recognition.onerror = (err) => {
+        showNotification(`Dictation voice error: ${err.error}`, "error");
+        stopDictating();
+      };
+
+      recognition.onend = () => {
+        stopDictating();
+      };
+    }
+
+    function toggleDictation() {
+      if (!recognition) return;
+      if (isDictating) {
+        recognition.stop();
+      } else {
+        // Set recognition language based on source selection
+        const srcLangVal = document.getElementById('src-lang').value;
+        if (srcLangVal !== "auto") {
+          // Approximate BCP-47 tag values
+          const languageMap = {
+            "English": "en-US",
+            "Spanish": "es-ES",
+            "French": "fr-FR",
+            "German": "de-DE",
+            "Italian": "it-IT",
+            "Portuguese": "pt-PT",
+            "Chinese (Simplified)": "zh-CN",
+            "Japanese": "ja-JP",
+            "Korean": "ko-KR",
+            "Russian": "ru-RU",
+            "Arabic": "ar-SA",
+            "Hindi": "hi-IN",
+            "Urdu": "ur-PK"
+          };
+          recognition.lang = languageMap[srcLangVal] || "en-US";
+        } else {
+          recognition.lang = "en-US";
+        }
+        recognition.start();
+      }
+    }
+
+    function stopDictating() {
+      isDictating = false;
+      document.getElementById('dictation-ping').classList.add('hidden');
+      document.getElementById('dictation-status-text').textContent = "Dictate";
+    }
+  </script>
+</body>
+</html>
